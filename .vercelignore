@@ -1,0 +1,5 @@
+server.ps1
+Start-PanelPrep.bat
+.git
+.DS_Store
+Thumbs.db

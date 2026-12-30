@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PanelPrep AI — Multi-Agent Tech Interview Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top App Bar -->
+  <header class="topbar no-print">
+    <div class="brand" id="brand-home" title="Back to Setup">
+      <div class="brand-logo">PP</div>
+      <div>
+        <div class="brand-name">PanelPrep <span class="brand-ai">AI</span></div>
+        <div class="brand-sub">Multi-Agent Interview Studio</div>
+      </div>
+    </div>
+
+    <nav class="round-stepper" id="round-stepper" aria-label="Interview Progress">
+      <span class="step-pill active" data-step="setup">1. Setup &amp; Resume</span>
+      <span class="step-pill" data-step="aptitude">2. Aptitude</span>
+      <span class="step-pill" data-step="technical">3. Tech Panel</span>
+      <span class="step-pill" data-step="hr">4. HR Panel</span>
+      <span class="step-pill" data-step="report">5. Committee Vote</span>
+    </nav>
+
+    <div class="topbar-actions">
+      <span class="llm-status-badge" id="llm-status-badge" title="AI Engine Mode">Local ML/DL Engine</span>
+      <button class="btn btn-ghost btn-sm" id="btn-open-settings" type="button">AI Settings</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== VIEW 1: SETUP & RESUME HUB ==================== -->
+    <section id="view-setup" class="view active">
+      <div class="hero">
+        <span class="eyebrow">REAL-WORLD TECH INTERVIEW SIMULATION</span>
+        <h1>Face a live panel of AI interviewers — <span>just like the real loop.</span></h1>
+        <p class="hero-copy">
+          Upload your resume, pick a target company &amp; role, pass the timed Quantitative Aptitude gate, and step into live camera-and-mic panel interviews powered by real-time computer vision, acoustic tone analysis, NLP, and a deep learning hiring committee.
+        </p>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Left Column: Company & Role Selector -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h2>1. Target Company &amp; Role</h2>
+              <p class="muted">Each company enforces its own culture values, aptitude cutoff, and committee hire quorum.</p>
+            </div>
+          </div>
+          <div class="company-grid" id="company-grid"></div>
+
+          <div class="role-section" id="role-section">
+            <div class="subhead-row">
+              <h3>Select Role at <span id="selected-company-name">NebulaCloud Systems</span></h3>
+              <span class="cutoff-badge" id="company-bar-badge">Cutoff 70% • Quorum 4/6</span>
+            </div>
+            <div class="role-list" id="role-list"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Resume Upload & Live AI Parser -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h2>2. Upload Resume</h2>
+              <p class="muted">Interviewers quote your projects, verify metrics, and probe skill gaps in real time.</p>
+            </div>
+          </div>
+
+          <div class="dropzone" id="resume-dropzone">
+            <input type="file" id="resume-file-input" accept=".txt,.md,.pdf" hidden />
+            <div class="dz-icon">📄</div>
+            <div class="dz-title">Drop PDF, TXT, or MD resume here</div>
+            <div class="dz-sub">or <button type="button" class="link-btn" id="btn-browse-resume">browse files</button> • 100% parsed locally in your browser</div>
+          </div>
+
+          <div class="sample-resumes">
+            <span class="tiny-label">Quick Demo Resumes:</span>
+            <button type="button" class="chip-btn" data-sample="fy_student">🎓 FY Student (Beginner)</button>
+            <button type="button" class="chip-btn" data-sample="fullstack">Full-Stack SDE</button>
+            <button type="button" class="chip-btn" data-sample="ml">ML / AI Engineer</button>
+            <button type="button" class="chip-btn" data-sample="backend">Backend Systems</button>
+          </div>
+
+          <textarea id="resume-textarea" class="resume-input" rows="5" placeholder="Or paste your resume text here..."></textarea>
+          <div class="resume-btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-parse-resume">Analyze Resume</button>
+            <span class="muted tiny" id="resume-parse-status">Waiting for resume…</span>
+          </div>
+
+          <div class="resume-summary hidden" id="resume-summary"></div>
+        </div>
+      </div>
+
+      <!-- Panel Preview Strip -->
+      <div class="panel-card mt-20">
+        <div class="panel-card-head">
+          <div>
+            <h2>3. Your 6-Member AI Hiring Panel</h2>
+            <p class="muted">Collective vote decides the offer. <strong>Veto</strong> holders can block hiring independently — just like real tech companies.</p>
+          </div>
+        </div>
+        <div class="panel-preview-grid" id="panel-preview-grid"></div>
+      </div>
+
+      <!-- Launch Bar -->
+      <div class="launch-bar">
+        <div class="launch-info">
+          <div class="launch-title" id="launch-summary-title">Full Loop: Aptitude → Technical Panel → HR Panel → Hiring Committee</div>
+          <div class="muted tiny">Camera &amp; microphone check happens next. You can also jump directly into any single round.</div>
+        </div>
+        <div class="launch-buttons">
+          <button type="button" class="btn btn-ghost" id="btn-jump-aptitude">Aptitude Only</button>
+          <button type="button" class="btn btn-ghost" id="btn-jump-tech">Tech Panel Only</button>
+          <button type="button" class="btn btn-ghost" id="btn-jump-hr">HR Panel Only</button>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-start-full">Start Full Interview Loop →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PRE-FLIGHT GREEN ROOM ==================== -->
+    <section id="view-preflight" class="view">
+      <div class="preflight-wrap">
+        <div class="preflight-head">
+          <span class="eyebrow">HARDWARE &amp; AI ENGINE CHECK</span>
+          <h2>Ready your Camera &amp; Microphone</h2>
+          <p class="muted">Our AI tracks eye contact, posture, facial composure, vocal pitch, pacing, and filler words locally in real time. Video never leaves your browser.</p>
+        </div>
+
+        <div class="preflight-grid">
+          <div class="preflight-cam-box">
+            <video id="preflight-video" autoplay playsinline muted></video>
+            <div class="framing-guide" id="preflight-guide">
+              <div class="framing-oval"></div>
+              <span class="framing-hint">Center your head &amp; shoulders</span>
+            </div>
+            <div class="cam-off-overlay" id="preflight-cam-placeholder">
+              <div class="dz-icon">🎥</div>
+              <p>Click <strong>Enable Camera &amp; Mic</strong> below to begin live analysis.</p>
+            </div>
+          </div>
+
+          <div class="preflight-controls">
+            <div class="check-card">
+              <h3>Device &amp; AI Diagnostics</h3>
+              <div class="diag-list">
+                <div class="diag-item"><span>Camera Stream</span><span class="diag-badge" id="diag-cam">Not Enabled</span></div>
+                <div class="diag-item"><span>Microphone Audio</span><span class="diag-badge" id="diag-mic">Not Enabled</span></div>
+                <div class="diag-item"><span>Vision AI Model</span><span class="diag-badge" id="diag-cv">Standby</span></div>
+                <div class="diag-item"><span>Speech-to-Text (STT)</span><span class="diag-badge" id="diag-stt">Checking…</span></div>
+                <div class="diag-item"><span>Multi-Voice TTS</span><span class="diag-badge" id="diag-tts">Ready</span></div>
+              </div>
+
+              <div class="mic-meter-wrap">
+                <span class="tiny-label">Live Mic Level</span>
+                <div class="mic-meter-track"><div class="mic-meter-fill" id="preflight-mic-bar"></div></div>
+              </div>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="toggle-overlay-preflight" checked />
+                <span>Show live AI face landmark overlay during interview</span>
+              </label>
+            </div>
+
+            <div class="preflight-btns">
+              <button type="button" class="btn btn-secondary btn-block" id="btn-enable-devices">Enable Camera &amp; Mic</button>
+              <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-enter-interview">Enter Interview Room →</button>
+              <button type="button" class="btn btn-ghost btn-block btn-sm" id="btn-sim-mode">Continue in Simulation / Text Mode (No Camera)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ROUND 1 — QUANTITATIVE APTITUDE ==================== -->
+    <section id="view-aptitude" class="view">
+      <div class="apt-shell">
+        <div class="apt-topbar">
+          <div>
+            <span class="eyebrow">ROUND 1 OF 3 • ONLINE ASSESSMENT</span>
+            <h2 id="apt-title">Quantitative Aptitude &amp; Logical Reasoning</h2>
+            <p class="muted" id="apt-subtitle">10 curated questions • Cutoff: 70%</p>
+          </div>
+          <div class="apt-timer-box">
+            <span class="timer-label">TIME LEFT</span>
+            <span class="timer-val mono" id="apt-timer">10:00</span>
+          </div>
+        </div>
+
+        <div class="apt-layout">
+          <div class="apt-question-card" id="apt-question-card">
+            <div class="apt-q-head">
+              <span class="apt-cat-badge" id="apt-q-category">Probability</span>
+              <span class="apt-diff-badge" id="apt-q-diff">Medium</span>
+              <span class="apt-counter mono" id="apt-q-counter">Question 1 / 10</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-apt-flag">Flag</button>
+            </div>
+            <p class="apt-prompt" id="apt-q-prompt"></p>
+            <div class="apt-options" id="apt-options"></div>
+            <div class="apt-explanation hidden" id="apt-explanation"></div>
+
+            <div class="apt-nav-footer">
+              <button type="button" class="btn btn-ghost" id="btn-apt-prev">← Previous</button>
+              <div class="apt-footer-right">
+                <button type="button" class="btn btn-secondary" id="btn-apt-next">Next →</button>
+                <button type="button" class="btn btn-primary" id="btn-apt-submit">Submit Test</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="apt-sidebar">
+            <div class="apt-side-card">
+              <h3>Question Map</h3>
+              <div class="apt-map-grid" id="apt-map-grid"></div>
+              <div class="apt-legend">
+                <span><i class="dot ans"></i>Answered</span>
+                <span><i class="dot flg"></i>Flagged</span>
+                <span><i class="dot cur"></i>Current</span>
+              </div>
+            </div>
+
+            <div class="apt-side-card">
+              <h3>Quick Scratchpad</h3>
+              <textarea class="scratchpad" rows="6" placeholder="Do mental math, probability trees, or complexity notes here…"></textarea>
+            </div>
+
+            <div class="apt-side-card hidden" id="apt-result-card"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: LIVE CONVERSATIONAL PANEL CALL ==================== -->
+    <section id="view-studio" class="view">
+      <div class="studio-topbar">
+        <div class="studio-round-info">
+          <span class="live-dot"></span>
+          <span class="badge-round" id="studio-round-badge">TECHNICAL PANEL</span>
+          <strong id="studio-company-role">NebulaCloud • Senior Backend Engineer</strong>
+        </div>
+        <div class="studio-top-metrics">
+          <span class="mono" id="studio-q-progress">Live Call • Turn 1</span>
+          <span class="studio-timer mono" id="studio-timer">00:00</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-tts">🔊 Voice ON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-overlay">🎯 AI Overlay</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-end-round">Leave / Next Round →</button>
+        </div>
+      </div>
+
+      <!-- Top Row: 3 Live Animated AI Interviewer Avatars -->
+      <div class="panel-avatars-row" id="panel-avatars-row"></div>
+
+      <!-- Live Spoken Caption Strip (Interviewer currently talking) -->
+      <div class="active-prompt-card live-caption-card">
+        <div class="prompt-speaker-meta">
+          <span class="speaker-pill" id="active-speaker-badge">Dr. Arjun Mehta • Systems Architect</span>
+          <span class="resume-tag hidden" id="active-resume-tag">★ Resume Context</span>
+          <span class="followup-tag hidden" id="active-followup-tag">↳ Follow-Up</span>
+          <span class="call-phase-pill" id="call-phase-pill">Connecting…</span>
+          <div class="caption-right-btns">
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-interrupt" title="Jump in & reply now">✋ Interrupt</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-replay-prompt">↻ Replay</button>
+          </div>
+        </div>
+        <p class="active-prompt-text" id="active-prompt-text">Joining the interview room…</p>
+      </div>
+
+      <!-- Lower Studio Stage: Video Call Tile + Live Voice Bar | Live Conversation Feed + Compact AI Telemetry -->
+      <div class="studio-stage-grid">
+        <div class="studio-main-col">
+          <div class="candidate-stage">
+            <div class="candidate-video-wrap" id="candidate-video-wrap">
+              <video id="studio-video" autoplay playsinline muted></video>
+              <canvas id="studio-overlay-canvas"></canvas>
+              <div class="candidate-sim-banner hidden" id="studio-sim-banner">
+                <div class="sim-pulse"></div>
+                <span>Voice &amp; Chat Mode — Camera off (you can still talk freely!)</span>
+              </div>
+              <div class="candidate-nameplate">
+                <span id="candidate-nameplate-text">You</span>
+                <span class="cv-mode-chip" id="studio-cv-chip">CV Standby</span>
+              </div>
+              <div class="turn-halo-badge hidden" id="turn-halo-badge">
+                <span class="live-mic-wave"></span>
+                <span id="turn-halo-text">Listening to you…</span>
+              </div>
+              <div class="live-coach-toast hidden" id="live-coach-toast"></div>
+            </div>
+
+            <!-- Live Hands-Free Subtitle & Call Controls Bar -->
+            <div class="call-dock">
+              <!-- Live Spoken Subtitles while YOU speak -->
+              <div class="live-subtitle-box" id="live-subtitle-box">
+                <span class="sub-who" id="sub-who">YOU:</span>
+                <span class="sub-text" id="live-subtitle-text">Wait for the interviewer to finish — your mic opens automatically so you can just talk!</span>
+                <div class="silence-ring-wrap hidden" id="silence-bar-wrap" title="Auto-reply countdown when you pause">
+                  <div class="silence-bar-fill" id="silence-bar-fill"></div>
+                </div>
+              </div>
+
+              <!-- Zoom-style Bottom Call Dock -->
+              <div class="call-controls-row">
+                <div class="call-btn-group">
+                  <button type="button" class="btn btn-mic-pill active" id="btn-mic-toggle" title="Mute / Unmute Hands-Free Mic">
+                    <span class="mic-dot"></span> <span id="mic-btn-label">Hands-Free Mic ON</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-cam">📷 Cam ON</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-chat-input">💬 Type instead</button>
+                </div>
+                <div class="call-right-group">
+                  <label class="pace-select-wrap" title="Speech recognition accent">
+                    <span class="tiny muted">Accent:</span>
+                    <select id="stt-lang-select" class="pace-select">
+                      <option value="en-IN" selected>English (IN)</option>
+                      <option value="en-US">English (US)</option>
+                      <option value="en-GB">English (UK)</option>
+                    </select>
+                  </label>
+                  <label class="pace-select-wrap" title="How long to wait after you stop talking before the panel responds">
+                    <span class="tiny muted">Pause:</span>
+                    <select id="silence-pace-select" class="pace-select">
+                      <option value="1800">Fast (1.8s)</option>
+                      <option value="2600" selected>Natural (2.6s)</option>
+                      <option value="3800">Thoughtful (3.8s)</option>
+                    </select>
+                  </label>
+                  <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-reply-now" title="Finish speaking early">Done speaking ↵</button>
+                </div>
+              </div>
+
+              <!-- Optional Inline Chat Input (Hidden by default — voice is primary!) -->
+              <div class="chat-fallback-row hidden" id="chat-fallback-row">
+                <input type="text" id="chat-text-input" class="chat-text-input" placeholder="Type a natural reply and press Enter…" autocomplete="off" />
+                <button type="button" class="btn btn-primary btn-sm" id="btn-chat-send">Send</button>
+              </div>
+
+              <div class="call-mini-meta mono">
+                <span id="live-word-count">0 words this turn</span>
+                <span id="live-filler-count" class="muted">0 fillers</span>
+                <span id="turn-coach-feedback" class="muted">Just talk naturally — pause when you're done and the panel responds.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Live Call Transcript + Compact AI Telemetry -->
+        <aside class="telemetry-sidebar">
+          <div class="tele-card chat-transcript-card">
+            <div class="tele-head">
+              <h3>Live Conversation</h3>
+              <span class="tele-badge">HANDS-FREE</span>
+            </div>
+            <div class="convo-feed" id="convo-feed">
+              <div class="convo-empty muted">Your live back-and-forth call transcript will appear here…</div>
+            </div>
+          </div>
+
+          <div class="tele-card compact-tele-card">
+            <div class="tele-head">
+              <h3>AI Body &amp; Voice ML</h3>
+              <span class="mono tiny" id="tm-pitch-val">— Hz</span>
+            </div>
+            <div class="compact-meters">
+              <div class="cm-item">
+                <span>Eye</span>
+                <div class="meter-track"><div class="meter-fill cyan" id="tm-eye-bar" style="width:78%"></div></div>
+                <strong class="mono" id="tm-eye-val">78%</strong>
+              </div>
+              <div class="cm-item">
+                <span>Posture</span>
+                <div class="meter-track"><div class="meter-fill indigo" id="tm-posture-bar" style="width:80%"></div></div>
+                <strong class="mono" id="tm-posture-val">80%</strong>
+              </div>
+              <div class="cm-item">
+                <span>Mood</span>
+                <div class="meter-track"><div class="meter-fill green" id="tm-expr-bar" style="width:72%"></div></div>
+                <strong class="mono" id="tm-expr-val">72%</strong>
+              </div>
+              <div class="cm-item">
+                <span>Steady</span>
+                <div class="meter-track"><div class="meter-fill purple" id="tm-stab-bar" style="width:85%"></div></div>
+                <strong class="mono" id="tm-stab-val">85%</strong>
+              </div>
+            </div>
+            <canvas id="audio-waveform-canvas" width="260" height="44"></canvas>
+            <div class="audio-mini-grid">
+              <div><span class="mini-num mono" id="tm-wpm-val">0</span><span class="mini-lbl">WPM</span></div>
+              <div><span class="mini-num mono" id="tm-vol-val">0%</span><span class="mini-lbl">Volume</span></div>
+              <div><span class="mini-num mono" id="tm-fillers-val">0</span><span class="mini-lbl">Fillers</span></div>
+            </div>
+          </div>
+
+          <div class="tele-card">
+            <div class="tele-head">
+              <h3>Silent AI Coach Notes</h3>
+            </div>
+            <ul class="critique-feed" id="critique-feed">
+              <li class="muted">Real-time observations on body language, tone, and clarity appear here.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: HIRING COMMITTEE REPORT ==================== -->
+    <section id="view-report" class="view">
+      <div id="report-container"></div>
+    </section>
+  </main>
+
+  <!-- Deliberation Loading Overlay -->
+  <div class="modal-backdrop hidden" id="deliberation-overlay">
+    <div class="deliberation-box">
+      <div class="spinner-ring"></div>
+      <h3>Hiring Committee Deliberating…</h3>
+      <p class="muted" id="deliberation-status">Fusing Computer Vision, Acoustic ML &amp; NLP features…</p>
+      <div class="delib-steps" id="delib-steps">
+        <div class="ds-item active" id="ds-1">1. Extracting 16-dimensional multimodal signal vector</div>
+        <div class="ds-item" id="ds-2">2. Running MLP Deep Learning forward pass (16 → 12 → 5 Softmax)</div>
+        <div class="ds-item" id="ds-3">3. Computing SHAP feature attributions &amp; resume gaps</div>
+        <div class="ds-item" id="ds-4">4. Polling collective vote across all 6 AI panelists</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional LLM Settings Modal -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>AI Engine Settings (Optional LLM Upgrade)</h3>
+        <button type="button" class="icon-close" id="btn-close-settings">✕</button>
+      </div>
+      <p class="muted">
+        PanelPrep AI works <strong>100% locally offline</strong> using built-in CV, Acoustic ML, NLP, and MLP scoring. Optionally add a Gemini or OpenAI API key (stored only in your browser's localStorage) for live generative follow-up questions.
+      </p>
+      <div class="form-group">
+        <label class="toggle-row">
+          <input type="checkbox" id="cfg-llm-enabled" />
+          <span>Enable live LLM follow-up questions</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label for="cfg-llm-provider">Provider</label>
+        <select id="cfg-llm-provider" class="form-control">
+          <option value="gemini">Google Gemini API</option>
+          <option value="openai">OpenAI Chat Completions API</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="cfg-llm-model">Model Name</label>
+        <input type="text" id="cfg-llm-model" class="form-control" placeholder="gemini-2.0-flash" />
+      </div>
+      <div class="form-group">
+        <label for="cfg-llm-key">API Key</label>
+        <input type="password" id="cfg-llm-key" class="form-control" placeholder="Paste API key (stored locally)" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-settings">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="app-toast hidden" id="app-toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
